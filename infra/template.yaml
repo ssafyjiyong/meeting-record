@@ -43,6 +43,10 @@ Resources:
 
   ApiFunction:
     Type: AWS::Serverless::Function
+    # Custom Makefile build: downloads Linux/py3.12 wheels explicitly so `sam build`
+    # works without Docker (e.g. in AWS CloudShell) regardless of the host Python.
+    Metadata:
+      BuildMethod: makefile
     Properties:
       CodeUri: ../backend/
       Handler: app.lambda_handler.handler

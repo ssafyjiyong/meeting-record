@@ -75,7 +75,7 @@ infra/template.yaml     AWS SAM (S3 + Lambda + HTTP API)
 cd backend
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1      # PowerShell
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # 런타임 + 로컬 도구(uvicorn 등)
 
 # 환경변수 설정 (.env.example 참고)
 $env:MEDIA_BUCKET="your-bucket"; $env:SES_SENDER="you@dom.com"; $env:BEDROCK_MODEL_ID="..."

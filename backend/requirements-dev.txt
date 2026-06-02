@@ -1,0 +1,4 @@
+# Local development extras (NOT deployed to Lambda).
+-r requirements.txt
+uvicorn[standard]==0.34.0
+httpx>=0.27
