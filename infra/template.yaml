@@ -1,0 +1,102 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Meeting Record - one-button recording, transcription (Amazon Transcribe),
+  summarization (Bedrock Claude), and email (SES).
+
+Parameters:
+  BedrockModelId:
+    Type: String
+    Default: global.anthropic.claude-opus-4-6-v1
+    Description: Bedrock model id or inference-profile id for summarization.
+  SesSender:
+    Type: String
+    Description: A verified SES sender email address.
+  CorsOrigins:
+    Type: String
+    Default: "*"
+    Description: Allowed CORS origins for the API (comma-separated or *).
+
+Globals:
+  Function:
+    Timeout: 120
+    MemorySize: 1024
+    Runtime: python3.12
+
+Resources:
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireRawAudio
+            Status: Enabled
+            Prefix: audio/
+            ExpirationInDays: 30
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [PUT, GET, HEAD]
+            AllowedOrigins: ["*"]
+            AllowedHeaders: ["*"]
+            ExposedHeaders: [ETag]
+            MaxAge: 3000
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: app.lambda_handler.handler
+      Environment:
+        Variables:
+          MEDIA_BUCKET: !Ref MediaBucket
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          SES_SENDER: !Ref SesSender
+          CORS_ORIGINS: !Ref CorsOrigins
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Ref MediaBucket
+        - Statement:
+            - Sid: Transcribe
+              Effect: Allow
+              Action:
+                - transcribe:StartTranscriptionJob
+                - transcribe:GetTranscriptionJob
+              Resource: "*"
+            - Sid: Bedrock
+              Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: "*"
+            - Sid: SES
+              Effect: Allow
+              Action:
+                - ses:SendEmail
+              Resource: "*"
+      Events:
+        ApiAny:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: ANY
+        ApiRoot:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /
+            Method: ANY
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: ["*"]
+        AllowHeaders: ["*"]
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for the backend API. Put this in frontend/config.js.
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  MediaBucketName:
+    Value: !Ref MediaBucket

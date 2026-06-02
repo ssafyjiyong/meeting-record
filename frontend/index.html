@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meeting Record · 회의 자동 기록</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: "#0f1220",
+            card: "#1a1f35",
+            line: "#2c3358",
+            accent: "#6c8cff",
+            danger: "#ff5d6c",
+            muted: "#9aa3c0",
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen bg-ink text-slate-100" style="background:radial-gradient(1200px 600px at 50% -10%, #232a4d, #0f1220);">
+  <main class="max-w-2xl mx-auto px-5 pt-8 pb-16">
+    <header class="mb-6">
+      <h1 class="text-3xl font-bold flex items-center gap-2">🎙️ Meeting Record</h1>
+      <p class="text-muted mt-1">버튼 하나로 녹음 → 받아쓰기 → 요약 → 이메일. 온라인/오프라인 모두 지원.</p>
+    </header>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-card rounded-2xl p-5">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs text-muted">언어 / Language</label>
+        <select id="language" class="bg-ink border border-line rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-accent">
+          <option value="ko">한국어</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs text-muted">형식 / Type</label>
+        <select id="mode" class="bg-ink border border-line rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-accent">
+          <option value="meeting">미팅 (Meeting)</option>
+          <option value="seminar">세미나 (Seminar)</option>
+        </select>
+      </div>
+      <div class="flex flex-col gap-1.5 sm:col-span-2">
+        <label class="text-xs text-muted">제목 / Title</label>
+        <input id="title" type="text" placeholder="예: 6월 정기 회의"
+               class="bg-ink border border-line rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-accent" />
+      </div>
+      <div class="flex flex-col gap-2 sm:col-span-2">
+        <label class="text-xs text-muted">오디오 소스</label>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="capture-system" class="accent-accent" checked /> 시스템/탭 오디오 포함 (온라인 미팅)</label>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="capture-mic" class="accent-accent" checked /> 내 마이크 포함</label>
+      </div>
+      <div class="flex flex-col gap-2 sm:col-span-2">
+        <label class="text-xs text-muted">이메일 수신자 (쉼표로 구분)</label>
+        <input id="recipients" type="text" placeholder="a@x.com, b@y.com"
+               class="bg-ink border border-line rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-accent" />
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="auto-email" class="accent-accent" /> 완료 시 자동 발송</label>
+      </div>
+    </section>
+
+    <button id="record-btn"
+            class="record-btn w-full mt-7 mb-2 py-5 text-xl font-bold text-white rounded-2xl
+                   bg-gradient-to-br from-accent to-indigo-500 hover:brightness-110 active:scale-[0.99]
+                   transition disabled:opacity-50 disabled:cursor-not-allowed">
+      ● 녹음 시작
+    </button>
+    <div id="timer" class="text-center text-muted tabular-nums h-5">00:00</div>
+
+    <ol id="steps" class="flex justify-between list-none p-0 my-6">
+      <li data-step="record" class="step">녹음</li>
+      <li data-step="upload" class="step">업로드</li>
+      <li data-step="transcribe" class="step">받아쓰기</li>
+      <li data-step="summarize" class="step">요약</li>
+      <li data-step="email" class="step">이메일</li>
+    </ol>
+
+    <section id="output" class="hidden bg-card rounded-2xl p-4 mt-3">
+      <div class="flex gap-2 mb-3">
+        <button class="tab active" data-tab="summary">요약</button>
+        <button class="tab" data-tab="transcript">전체 스크립트</button>
+      </div>
+      <pre id="summary" class="panel whitespace-pre-wrap break-words bg-ink p-4 rounded-xl max-h-[420px] overflow-auto leading-relaxed text-sm"></pre>
+      <pre id="transcript" class="panel hidden whitespace-pre-wrap break-words bg-ink p-4 rounded-xl max-h-[420px] overflow-auto leading-relaxed text-sm"></pre>
+      <div class="flex gap-2 mt-3">
+        <button id="email-btn" class="bg-line hover:brightness-110 text-slate-100 px-4 py-2.5 rounded-lg text-sm">📧 이메일 발송</button>
+        <button id="copy-btn" class="bg-line hover:brightness-110 text-slate-100 px-4 py-2.5 rounded-lg text-sm">📋 요약 복사</button>
+      </div>
+    </section>
+
+    <p id="status" class="text-center text-muted min-h-5 mt-4"></p>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
